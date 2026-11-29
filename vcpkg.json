@@ -1,6 +1,6 @@
 {
   "name": "player-name-randomizer",
-  "version-string": "1.1.1",
+  "version-string": "2.0.0",
   "description": "Picks a random name for the player character using Name Definitions",
   "homepage": "https://github.com/adya/Player-Name-Randomizer",
   "license": "GPL-3.0-only",
