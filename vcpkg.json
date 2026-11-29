@@ -1,9 +1,9 @@
 {
-  "name": "nnd",
-  "version-string": "2.0.0",
-  "description": "Framework that allows customizable names distribution",
-  "homepage": "https://github.com/adya/NPCs-Names-Distributor",
-  "license": "MIT",
+  "name": "player-name-randomizer",
+  "version-string": "1.1.1",
+  "description": "Picks a random name for the player character using Name Definitions",
+  "homepage": "https://github.com/adya/Player-Name-Randomizer",
+  "license": "GPL-3.0-only",
   "builtin-baseline": "ee12231b20c95013c6638d845d04c91559a1d1ff",
   "dependencies": [
     "boost-stl-interfaces",

@@ -26,7 +26,7 @@ SKSE_EXPORT constinit auto SKSEPlugin_Version = []() {
 	v.PluginName("PlayerNameRandomizer");
 	v.AuthorName("sasnikol");
 	v.UsesAddressLibrary();
-	v.UsesNoStructs();
+	v.UsesUpdatedStructs();
 	v.CompatibleVersions({ SKSE::RUNTIME_SSE_LATEST });
 
 	return v;
