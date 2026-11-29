@@ -16,6 +16,22 @@ How to use: Press [color=#b6b6b6][i]Insert[/i][/color] button until you're happ
 Just like [url=https://www.nexusmods.com/skyrimspecialedition/mods/73081]NND[/url], [b]PNR [/b]can be configured to use whatever [i]Name Definitions[/i] you have. [color=#999999][size=2][i](For more details on Name Definitions visit [url=https://www.nexusmods.com/skyrimspecialedition/mods/73081]NND[/url])[/i][/size]
 [/color]But instead of [url=https://www.nexusmods.com/skyrimspecialedition/mods/36869]Spell Perk Item Distributor (SPID)[/url] it uses its own [b]mapping [/b]to figure out which [i]Name Definitions[/i] to use for which Race.
 
+[b][size=4][color=#ffd966]In-game menu[/color][/size][/b]
+
+With [url=https://www.nexusmods.com/skyrimspecialedition/mods/120352]SKSE Menu Framework[/url] installed [color=#999999][size=2][i](optional)[/i][/size][/color] you can set up [b]PNR[/b] without leaving the game or touching the INI. Open the Mod Control Panel and find [b]Player Name Randomizer[/b] there.
+
+[center][img]https://staticdelivery.nexusmods.com/mods/1704/images/92438/92438-1795991352-29649679.png[/img][/center]
+[list]
+[*][b]Race Mapping[/b]: add any Race (including custom ones) or remove it, choose which [i]Name Definitions[/i] it uses, and set separate chances for [u]Male[/u] and [u]Female[/u] characters.[/*]
+[*][b]Hotkeys[/b]: click a hotkey and press the new key combination, or reset it to the default one.[/*]
+[*][b]Actions[/b]: generate a name with a button while the Character creation menu is open, or reload the settings.[/*]
+[/list]
+Changes to mappings and hotkeys apply right away and are saved to the INI.
+
+[b][size=4][color=#ffd966]INI file[/color][/size][/b]
+
+The same settings can be edited by hand in [i]Data/SKSE/Plugins/PlayerNameRandomizer.ini[/i].
+
 [b]PNR[/b] comes pre-configured to use [url=https://www.nexusmods.com/skyrimspecialedition/mods/73153]Tamrielic Names[/url] for all default playable races.
 [spoiler]
 [code][Mapping]
