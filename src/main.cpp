@@ -2,6 +2,7 @@
 #include "LookupNameDefinitions.h"
 #include "Menu.h"
 #include "Options.h"
+#include "Papyrus.h"
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
 void MessageHandler(SKSE::MessagingInterface::Message* a_message) {
@@ -80,6 +81,7 @@ SKSE_EXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse) {
 	SKSE::Init(a_skse, { .log = false });
 
 	SKSE::GetMessagingInterface()->RegisterListener(MessageHandler);
+	SKSE::GetPapyrusInterface()->Register(PNR::Papyrus::Register);
 
 	return true;
 }

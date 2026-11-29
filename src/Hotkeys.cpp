@@ -1,7 +1,5 @@
 #include "Hotkeys.h"
 
-#include "LookupNameDefinitions.h"
-#include "Randomizer.h"
 #include "UI.h"
 
 namespace PNR
@@ -17,14 +15,7 @@ namespace PNR
 		}
 
 		void Manager::GenerateTrigger(const KeyCombination*) {
-			if (const auto name = Randomizer::Manager::GetSingleton()->MakeName(); name != empty) {
-				const auto menu = RE::UI::GetSingleton()->GetMovieView("RaceSex Menu");
-				if (!menu || !UI::SetName(*menu, name.c_str())) {
-					logger::error("Failed to set a name.");
-				}
-			} else {
-				logger::error("Failed to pick a name.");
-			}
+			UI::GenerateName();
 		}
 
 		void Manager::ReloadSettingsTrigger(const KeyCombination* keys) {
@@ -42,7 +33,7 @@ namespace PNR
 
 			const auto ui = RE::UI::GetSingleton();
 
-			if (!ui->IsMenuOpen("RaceSex Menu")) {
+			if (!ui->IsMenuOpen(RE::RaceSexMenu::MENU_NAME)) {
 				return Result::kContinue;
 			}
 

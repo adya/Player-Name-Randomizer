@@ -1,4 +1,5 @@
 #include "Options.h"
+#include "Papyrus.h"
 
 #include "CLIBUtil/distribution.hpp"
 #include "CLIBUtil/hotkeys.hpp"
@@ -36,12 +37,13 @@ namespace PNR
 
 		void SaveHotkeys() {
 			CSimpleIniA ini{};
-			if (!LoadForSaving(ini))
-				return;
-
-			ini.SetValue("Hotkeys", "sGenerate", Hotkeys::generate.c_str());
-			ini.SetValue("Hotkeys", "sReloadSettings", Hotkeys::reloadSettings.c_str());
-			WriteFile(ini);
+			if (LoadForSaving(ini)) {
+				ini.SetValue("Hotkeys", "sGenerate", Hotkeys::generate.c_str());
+				ini.SetValue("Hotkeys", "sReloadSettings", Hotkeys::reloadSettings.c_str());
+				WriteFile(ini);
+			}
+			// The hotkeys are already in effect, whether or not they could be saved.
+			Papyrus::NotifyHotkeysChanged();
 		}
 
 		std::string Serialize(const std::vector<General::Mapping>& definitions) {
@@ -223,6 +225,7 @@ namespace PNR
 			logger::info("Hotkeys:");
 			logger::info("\tGenerate Name: {}", Hotkeys::generate);
 			logger::info("\tReload Settings: {}", Hotkeys::reloadSettings);
+			Papyrus::NotifyHotkeysChanged();
 		}
 	}
 }

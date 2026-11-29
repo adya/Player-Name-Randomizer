@@ -4,6 +4,7 @@
 #include "Hotkeys.h"
 #include "LookupNameDefinitions.h"
 #include "Options.h"
+#include "UI.h"
 
 #include <SKSEMCP/SKSEMenuFramework.hpp>
 
@@ -386,12 +387,12 @@ namespace PNR
 
 			void __stdcall RenderActions() {
 				const auto ui = RE::UI::GetSingleton();
-				const auto isRaceMenuOpen = ui && ui->IsMenuOpen("RaceSex Menu");
+				const auto isRaceMenuOpen = ui && ui->IsMenuOpen(RE::RaceSexMenu::MENU_NAME);
 
 				BeginDisabled(!isRaceMenuOpen);
 				if (Button("Generate Name", ImVec2(250, 0))) {
 					// The name field must be changed from the UI thread.
-					SKSE::GetTaskInterface()->AddUITask([] { Hotkeys::Manager::GenerateTrigger(nullptr); });
+					SKSE::GetTaskInterface()->AddUITask([] { UI::GenerateName(); });
 				}
 				ShowTooltip("Pick a random name and put it into the name field");
 				EndDisabled();
