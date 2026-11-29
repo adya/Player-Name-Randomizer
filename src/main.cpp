@@ -1,6 +1,8 @@
 #include "Hotkeys.h"
 #include "LookupNameDefinitions.h"
 #include "Menu.h"
+#include "VR Support/MockKeyboard.h"
+#include "VR Support/NameInput.h"
 #include "Options.h"
 #include "Papyrus.h"
 
@@ -15,6 +17,11 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_message) {
 		logger::info("{:*^30}", "EVENTS");
 		PNR::Hotkeys::Manager::Register();
 		PNR::Menu::Register();
+#ifndef NDEBUG
+		if (!REL::Module::IsVR()) {
+			PNR::MockKeyboard::Register();
+		}
+#endif
 		break;
 	default:
 		break;
@@ -43,9 +50,8 @@ SKSE_EXPORT bool SKSEPlugin_Query(const SKSE::QueryInterface* a_skse, SKSE::Plug
 		return false;
 	}
 
-	// This also rejects VR (1.4.15), which is not supported.
 	const auto ver = a_skse->RuntimeVersion();
-	if (ver < SKSE::RUNTIME_SSE_1_5_39) {
+	if (ver < (REL::Module::IsVR() ? SKSE::RUNTIME_VR_1_4_15 : SKSE::RUNTIME_SSE_1_5_39)) {
 		logger::critical("Unsupported runtime version {}", ver.string());
 		return false;
 	}
@@ -79,6 +85,8 @@ SKSE_EXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse) {
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 
 	SKSE::Init(a_skse, { .log = false });
+
+	PNR::NameInput::Install();
 
 	SKSE::GetMessagingInterface()->RegisterListener(MessageHandler);
 	SKSE::GetPapyrusInterface()->Register(PNR::Papyrus::Register);

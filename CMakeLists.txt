@@ -14,10 +14,9 @@ macro(set_from_environment VARIABLE)
 	endif ()
 endmacro()
 
-# VR is not supported: the name input UI is completely different there.
 set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
-set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
+set(ENABLE_SKYRIM_VR ON CACHE BOOL "" FORCE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(SKSE_SUPPORT_XBYAK ON CACHE BOOL "" FORCE)
 
@@ -27,7 +26,7 @@ set(SkyrimPath ${Skyrim64Path})
 set(CommonLibPath "${CMAKE_CURRENT_SOURCE_DIR}/extern/CommonLibSSE-NG")
 message(
 	STATUS
-	"Building ${NAME} ${VERSION} for Skyrim SE/AE at ${SkyrimPath} with CommonLibSSE-NG at ${CommonLibPath}."
+	"Building ${NAME} ${VERSION} for Skyrim SE/AE/VR at ${SkyrimPath} with CommonLibSSE-NG at ${CommonLibPath}."
 )
 
 if (DEFINED VCPKG_ROOT)
@@ -104,6 +103,7 @@ endif()
 
 set(CLIB_UTIL_INCLUDE_DIRS "extern/CLibUtil/include")
 find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp")
+set(SKSE_HOOKING_INCLUDE_DIR "extern/SKSEHooking")
 find_package(nlohmann_json CONFIG REQUIRED)
 
 include_directories(${PROJECT_SOURCE_DIR}/${CLIB_UTIL_INCLUDE_DIRS})
@@ -170,6 +170,7 @@ target_include_directories(
 		${CMAKE_CURRENT_BINARY_DIR}/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src
 		${SKSE_MCP_INCLUDE_DIRS}
+		${SKSE_HOOKING_INCLUDE_DIR}
 )
 
 target_link_libraries(

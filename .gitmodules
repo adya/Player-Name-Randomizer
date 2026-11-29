@@ -6,3 +6,6 @@
 	path = extern/CommonLibSSE-NG
 	url = https://github.com/adya/CommonLibSSE-NG
 	branch = ng
+[submodule "extern/SKSEHooking"]
+	path = extern/SKSEHooking
+	url = https://github.com/adya/SKSEHooking.git
