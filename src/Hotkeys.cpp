@@ -18,11 +18,8 @@ namespace PNR
 
 		void Manager::GenerateTrigger(const KeyCombination*) {
 			if (const auto name = Randomizer::Manager::GetSingleton()->MakeName(); name != empty) {
-				if (const auto raceMenu = RE::UI::GetSingleton()->GetMovieView("RaceSex Menu").get(); raceMenu) {
-					// Increase the limit of chars to allow longer names.
-					raceMenu->SetVariable(UI::maxChars.data(), 50);
-					raceMenu->SetVariable(UI::text.data(), name.data(), RE::GFxMovie::SetVarType::kNormal);
-				} else {
+				const auto menu = RE::UI::GetSingleton()->GetMovieView("RaceSex Menu");
+				if (!menu || !UI::SetName(*menu, name.c_str())) {
 					logger::error("Failed to set a name.");
 				}
 			} else {

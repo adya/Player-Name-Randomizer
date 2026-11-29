@@ -3,32 +3,34 @@ namespace PNR
 {
 	namespace UI
 	{
-		namespace Vanilla
+		struct NameField
 		{
-			inline std::string_view maxChars = "_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.NameEntryInstance.TextInputInstance.maxChars"sv;
-			inline std::string_view text = "_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.NameEntryInstance.TextInputInstance.text"sv;
-		}
+			const char* text;
+			const char* maxChars;
+		};
 
-		namespace RaceMenu
-		{
-			inline std::string_view maxChars = "_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.textEntry.TextInputInstance.maxChars"sv;
-			inline std::string_view text = "_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.textEntry.TextInputInstance.text"sv;
-		}
+		inline constexpr NameField vanilla{
+			"_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.NameEntryInstance.TextInputInstance.text",
+			"_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.NameEntryInstance.TextInputInstance.maxChars"
+		};
 
-		inline std::string_view text = Vanilla::text;
-		inline std::string_view maxChars = Vanilla::maxChars;
+		inline constexpr NameField raceMenu{
+			"_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.textEntry.TextInputInstance.text",
+			"_root.RaceSexMenuBaseInstance.RaceSexPanelsInstance.textEntry.TextInputInstance.maxChars"
+		};
 
-		inline void DetectRaceMenu() {
-			logger::info("{:*^30}", "RaceMenu");
-			if (GetModuleHandle(L"skee64") != nullptr) {
-				logger::info("RaceMenu detected!");
-				text = RaceMenu::text;
-				maxChars = RaceMenu::maxChars;
-			} else {
-				logger::info("RaceMenu not detected!");
-				text = Vanilla::text;
-				maxChars = Vanilla::maxChars;
+		/// Writes the name into whichever name field the loaded RaceSex menu has.
+		///
+		/// Presence of RaceMenu plugin doesn't tell which one it is, as the menu's interface file can be replaced separately.
+		inline bool SetName(RE::GFxMovieView& menu, const char* name) {
+			for (const auto& field : { raceMenu, vanilla }) {
+				if (menu.IsAvailable(field.text)) {
+					// Increase the limit of chars to allow longer names.
+					menu.SetVariable(field.maxChars, 50);
+					return menu.SetVariable(field.text, name, RE::GFxMovie::SetVarType::kNormal);
+				}
 			}
+			return false;
 		}
 	}
 }

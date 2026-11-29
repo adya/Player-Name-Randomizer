@@ -1,14 +1,12 @@
 #include "Hotkeys.h"
 #include "LookupNameDefinitions.h"
 #include "Options.h"
-#include "UI.h"
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
 void MessageHandler(SKSE::MessagingInterface::Message* a_message) {
 	switch (a_message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
 		PNR::LoadNameDefinitions();
-		PNR::UI::DetectRaceMenu();
 		break;
 	case SKSE::MessagingInterface::kDataLoaded:
 		PNR::Options::Load();
