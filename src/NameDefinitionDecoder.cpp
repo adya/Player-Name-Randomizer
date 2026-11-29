@@ -1,6 +1,6 @@
 #include "NameDefinitionDecoder.h"
 #include "CLIBUtil/distribution.hpp"
-#include "json.hpp"
+#include "nlohmann/json.hpp"
 #include <fstream>
 
 namespace PNR
@@ -28,6 +28,7 @@ namespace PNR
 
 	static constexpr auto kScopes = "Scopes"sv;
 	static constexpr auto kPriority = "Priority"sv;
+	static constexpr auto kShorten = "Shortened"sv;
 
 	static constexpr auto kScopeName = "Name"sv;
 	static constexpr auto kScopeTitle = "Title"sv;
@@ -164,16 +165,27 @@ namespace PNR
 			} catch (const json::out_of_range&) {}
 
 			try {
+				if (const auto shorten = j.at(kShorten).get<std::set<std::string_view>>(); !shorten.empty()) {
+					if (shorten.contains(kFirst))
+						enable(p.shortened, Segment::kFirst);
+					if (shorten.contains(kMiddle))
+						enable(p.shortened, Segment::kMiddle);
+					if (shorten.contains(kLast))
+						enable(p.shortened, Segment::kLast);
+				}
+			} catch (const json::out_of_range&) {}
+
+			try {
 				p.priority = fromRawPriority(j.at(kPriority).get<std::string_view>());
 			} catch (const json::out_of_range&) {}
 		}
 	}
 
 	NameDefinition NameDefinitionDecoder::decode(const std::filesystem::path& a_path) const {
-		std::ifstream f(a_path);
-		const json    data = nlohmann::json::parse(f);
+		std::ifstream ifile(a_path);
+		const json    data = nlohmann::json::parse(ifile);
+		ifile.close();
 
-		f.close();
 		NameDefinition definition{};
 		convert::from_json(data, definition);
 		return definition;

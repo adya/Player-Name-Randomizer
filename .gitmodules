@@ -1,6 +1,6 @@
 [submodule "extern/CLibUtil"]
 	path = extern/CLibUtil
-	url = https://github.com/powerof3/CLibUtil
+	url = https://github.com/adya/CLibUtil.git
 	branch = master
 [submodule "extern/CommonLibSSE-NG"]
 	path = extern/CommonLibSSE-NG

@@ -40,7 +40,7 @@ namespace PNR
 
 		logger::info("\t{} Names:", name);
 		if (inherits) {
-			logger::info("\t\tInherits from the next Name Definition", name);
+			logger::info("\t\tInherits from the next Name Definition");
 			if (namePart.IsStatic() && !namePart.IsEmpty()) {
 				logger::warn("\t\tWARN: Redundant inheritance, since {} Name will always be produced by this Name Definition", name);
 			}
@@ -73,33 +73,42 @@ namespace PNR
 
 	bool LoadNameDefinitions() {
 		logger::info("{:*^30}", "NAME DEFINITIONS");
-		const auto files = clib_util::distribution::get_configs_paths(R"(Data\SKSE\Plugins\NPCsNamesDistributor)", ".json"sv);
+		constexpr auto folder = R"(Data\SKSE\Plugins\NPCsNamesDistributor)";
 
-		if (files.empty()) {
-			logger::info("No Name Definition files found. NPCsNamesDistributor will be disabled.");
-			logger::info(R"(Make sure your Name Definition files are located at Data\SKSE\Plugins\NPCsNamesDistributor)");
+		try {
+			const auto files = clib_util::distribution::get_configs_paths(folder, ""sv, ".json"sv);
+
+			if (files.empty()) {
+				logger::info("No Name Definition files found. Player Name Randomizer will not be able to pick names.");
+				logger::info("Make sure your Name Definition files are located at {}", folder);
+				return false;
+			}
+			logger::info("{} Name Definition files found", files.size());
+			int                   validFiles = 0;
+			NameDefinitionDecoder decoder{};
+			for (const auto& file : files) {
+				std::string name;
+				try {
+					// Throws when the name can't be represented in the system's code page.
+					name = file.stem().string();
+					logger::info("Loading \"{}\"", name);
+					auto definition = decoder.decode(file);
+					definition.name = name;
+					if (has(definition.scope, NameDefinition::Scope::kName)) {
+						loadedDefinitions[name] = definition;
+					} else {
+						logger::info("Name Definition '{}' will be ignored as it doesn't have 'Name' scope", name);
+					}
+					LogDefinition(definition);
+					++validFiles;
+				} catch (const std::exception& error) {
+					logger::critical("\tFailed to decode Name Definition {} with error: {} ", name, error.what());
+				}
+			}
+			return validFiles > 0;
+		} catch (const std::exception& error) {
+			logger::critical("Failed to load Name Definitions from {} with error: {}", folder, error.what());
 			return false;
 		}
-		logger::info("{} Name Definition files found", files.size());
-		int                   validFiles = 0;
-		NameDefinitionDecoder decoder{};
-		for (const auto& file : files) {
-			const auto name = file.stem().string();
-			logger::info("Loading \"{}\"", name);
-			try {
-				auto definition = decoder.decode(file);
-				definition.name = name;
-				if (has(definition.scope, NameDefinition::Scope::kName)) {
-					loadedDefinitions[name] = definition;
-				} else {
-					logger::info("Name Definition '{}' will be ignored as it doesn't have 'Name' scope", name);
-				}
-				LogDefinition(definition);
-				++validFiles;
-			} catch (const std::exception& error) {
-				logger::critical("\tFailed to decode Name Definition {} with error: {} ", name, error.what());
-			}
-		}
-		return validFiles > 0;
 	}
 }

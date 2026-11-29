@@ -104,6 +104,7 @@ endif()
 
 set(CLIB_UTIL_INCLUDE_DIRS "extern/CLibUtil/include")
 find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp")
+find_package(nlohmann_json CONFIG REQUIRED)
 
 include_directories(${PROJECT_SOURCE_DIR}/${CLIB_UTIL_INCLUDE_DIRS})
 
@@ -175,6 +176,7 @@ target_link_libraries(
 	${PROJECT_NAME}
 	PRIVATE
 		CommonLibSSE::CommonLibSSE
+		nlohmann_json::nlohmann_json
 )
 
 target_precompile_headers(

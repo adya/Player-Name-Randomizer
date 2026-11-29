@@ -82,13 +82,51 @@ namespace PNR
 
 		bool ReadHotkey(const CSimpleIniA& ini, const char* name, std::string& pattern, clib_util::hotkeys::KeyCombination& hotkey) {
 			if (const auto rawPattern = ini.GetValue("Hotkeys", name)) {
+				// An empty pattern unbinds the hotkey.
 				if (hotkey.SetPattern(rawPattern)) {
 					pattern = rawPattern;
 					return true;
 				}
-				logger::error("Failed to set '{}' as a hotkey for {}", pattern, name);
+				logger::error("Failed to set '{}' as a hotkey for {}, it is disabled", rawPattern, name);
 			}
 			return false;
+		}
+
+		/// Parses a chance given in percents.
+		std::optional<std::uint8_t> ParseChance(const std::string& text) {
+			const auto   trimmed = clib_util::string::trim_copy(text);
+			std::uint8_t chance{};
+			const auto   end = trimmed.data() + trimmed.size();
+			const auto [parsedEnd, error] = std::from_chars(trimmed.data(), end, chance);
+			if (error != std::errc{} || parsedEnd != end || chance > 100) {
+				return std::nullopt;
+			}
+			return chance;
+		}
+
+		/// Parses a definition given as Name, Name@chance or Name@maleChance|femaleChance.
+		std::optional<General::Mapping> ParseMapping(const std::string& rawDefinition) {
+			const auto components = clib_util::string::split(rawDefinition, "@");
+			if (components.empty() || components.size() > 2 || components[0].empty()) {
+				return std::nullopt;
+			}
+
+			General::Mapping mapping{};
+			mapping.nameDefinition = components[0];
+			if (components.size() > 1) {
+				const auto chances = clib_util::string::split(components[1], "|");
+				if (chances.empty() || chances.size() > 2) {
+					return std::nullopt;
+				}
+				const auto male = ParseChance(chances.front());
+				const auto female = ParseChance(chances.back());
+				if (!male || !female) {
+					return std::nullopt;
+				}
+				mapping.maleChance = *male;
+				mapping.femaleChance = *female;
+			}
+			return mapping;
 		}
 
 		void Map(const RE::TESRace* race, std::string_view key, std::string_view entry) {
@@ -101,29 +139,28 @@ namespace PNR
 				if (rawDefinition.empty())
 					continue;
 
-				General::Mapping mapping{};
-				auto             components = clib_util::string::split(rawDefinition, "@");
-				mapping.nameDefinition = components[0];
+				const auto parsed = ParseMapping(rawDefinition);
+				if (!parsed) {
+					logger::warn("'{} = {}' mapping will be skipped: '{}' is not a valid definition.", key, entry, rawDefinition);
+					return;
+				}
+
+				const auto& mapping = *parsed;
 				if (!loadedDefinitions.contains(mapping.nameDefinition)) {
 					logger::warn("'{} = {}' mapping will be skipped: '{}' Name Definition was not found.", key, entry, mapping.nameDefinition);
 					isValid = false;
 				}
 
-				if (components.size() > 1) {
-					auto& rawChances = components[1];
-					auto  chances = clib_util::string::split(rawChances, "|");
-
-					mapping.maleChance = clib_util::string::to_num<uint8_t>(chances[0]);
-					if (chances.size() > 1)
-						mapping.femaleChance = clib_util::string::to_num<uint8_t>(chances[1]);
-					else
-						mapping.femaleChance = mapping.maleChance;
-				}
 				if (mapping.maleChance < 100 || mapping.femaleChance < 100)
 					logger::info("Registering {} (M: {}%, F: {}%) for [0x{:X}] ('{}')", mapping.nameDefinition, mapping.maleChance, mapping.femaleChance, race->formID, race->GetName());
 				else
 					logger::info("Registering {} for [0x{:X}] ('{}')", mapping.nameDefinition, race->formID, race->GetName());
 				mappings.push_back(mapping);
+			}
+
+			if (mappings.empty()) {
+				logger::warn("'{} = {}' mapping will be skipped: it has no definitions.", key, entry);
+				return;
 			}
 
 			// Inactive entries are kept so they can be fixed in the menu, but they never replace an active one.
@@ -147,7 +184,7 @@ namespace PNR
 				if (const auto rawMapping = ini.GetSection("Mapping"); rawMapping && !rawMapping->empty()) {
 					logger::info("Mapping:");
 					if (const auto dataHandler = RE::TESDataHandler::GetSingleton(); dataHandler) {
-						for (const auto& [key, entry] : *rawMapping) {
+						for (const auto& [key, entry] : *rawMapping) try {
 							const auto formOrEditorID = clib_util::distribution::get_record(key.pItem);
 
 							if (std::holds_alternative<clib_util::distribution::formid_pair>(formOrEditorID)) {
@@ -167,6 +204,8 @@ namespace PNR
 									}
 								}
 							}
+						} catch (const std::exception& error) {
+							logger::warn("'{} = {}' mapping will be skipped: {}", key.pItem, entry, error.what());
 						}
 					}
 				}
@@ -177,7 +216,7 @@ namespace PNR
 				ReadHotkey(ini, "sReloadSettings", Hotkeys::reloadSettings, manager->reloadSettings);
 
 			} else {
-				logger::info(R"(Data\SKSE\Plugins\NPCsNamesDistributor.ini not found.)");
+				logger::info(R"(Data\SKSE\Plugins\PlayerNameRandomizer.ini not found.)");
 				logger::info("");
 			}
 

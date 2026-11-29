@@ -22,7 +22,7 @@ namespace PNR
 		// Oh, yeah. This doesn't look too good :)
 		if (useCircumfix) {
 			if (const auto circumfixSize = std::min(prefixes.GetSize(), suffixes.GetSize()); circumfixSize > 0) {
-				if (const auto [prefix, index] = prefixes.GetRandom(circumfixSize); prefix != empty) {
+				if (const auto [prefix, index] = prefixes.GetRandom(circumfixSize - 1); prefix != empty) {
 					if (const auto suffix = suffixes.GetNameAt(index); suffix != empty) {
 						*prefixComp = prefix;
 						*suffixComp = suffix;
@@ -30,8 +30,14 @@ namespace PNR
 				}
 			}
 		} else {
-			*prefixComp = prefixes.GetRandomName();
-			*suffixComp = suffixes.GetRandomName();
+			if (prefixes.exclusive) {
+				*prefixComp = prefixes.GetRandomName();
+			} else if (suffixes.exclusive) {
+				*suffixComp = suffixes.GetRandomName();
+			} else {
+				*prefixComp = prefixes.GetRandomName();
+				*suffixComp = suffixes.GetRandomName();
+			}
 		}
 
 		return *nameComp != empty;
@@ -122,8 +128,8 @@ namespace PNR
 	}
 
 	std::pair<NameRef, NameIndex> NameDefinition::BaseNamesContainer::GetRandom(NameIndex maxIndex) const {
-		if (!IsDisabled() && (IsStatic() || chance > staticRNG.Generate<uint32_t>(0, 100))) {
-			auto  index = staticRNG.Generate<NameIndex>(0, std::min(maxIndex, GetSize() - 1));
+		if (!IsDisabled() && (IsStatic() || chance > staticRNG.generate<uint32_t>(0, 100))) {
+			auto  index = staticRNG.generate<NameIndex>(0, std::min(maxIndex, GetSize() - 1));
 			auto& newName = names.at(index);
 			return { newName, index };
 		}
@@ -142,7 +148,7 @@ namespace PNR
 
 	NameRef NameDefinition::Conjunctions::GetRandom(const RE::SEX sex) const {
 		if (auto& list = GetList(sex); !list.empty()) {
-			auto& newName = list.at(staticRNG.Generate<NameIndex>(0, list.size() - 1));
+			auto& newName = list.at(staticRNG.generate<NameIndex>(0, list.size() - 1));
 			return newName;
 		}
 		return empty;

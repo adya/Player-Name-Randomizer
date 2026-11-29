@@ -49,7 +49,7 @@ namespace PNR
 				for (auto& mapping : raceMapping->second.definitions) {
 					const auto& name = mapping.nameDefinition;
 					const auto  chance = actor->GetActorBase()->GetSex() == RE::SEX::kMale ? mapping.maleChance : mapping.femaleChance;
-					if (loadedDefinitions.contains(name) && (chance >= 100 || rng.Generate(0, 100) < chance)) {
+					if (loadedDefinitions.contains(name) && (chance >= 100 || rng.generate(0, 100) < chance)) {
 						const auto& definition = loadedDefinitions.at(name);
 						definitions.emplace_back(definition);
 					}
