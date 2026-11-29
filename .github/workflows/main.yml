@@ -19,5 +19,3 @@ jobs:
     with:
       MOD_NAME: "Player Name Randomizer"
       REQUIRED_INSTALLATION_DIR: "Required Files"
-    secrets:
-      GIT_SSH_KEY: ${{ secrets.DEPLOY_KEY }}
