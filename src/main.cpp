@@ -20,44 +20,37 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_message) {
 	}
 }
 
-#ifdef SKYRIM_AE
-extern "C" DLLEXPORT constinit auto SKSEPlugin_Version = []() {
+SKSE_EXPORT constinit auto SKSEPlugin_Version = []() {
 	SKSE::PluginVersionData v;
 	v.PluginVersion(Version::MAJOR);
 	v.PluginName("PlayerNameRandomizer");
 	v.AuthorName("sasnikol");
 	v.UsesAddressLibrary();
 	v.UsesNoStructs();
-	v.CompatibleVersions({ SKSE::RUNTIME_LATEST });
+	v.CompatibleVersions({ SKSE::RUNTIME_SSE_LATEST });
 
 	return v;
 }();
-#else
-extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Query(const SKSE::QueryInterface* a_skse, SKSE::PluginInfo* a_info) {
+
+SKSE_EXPORT bool SKSEPlugin_Query(const SKSE::QueryInterface* a_skse, SKSE::PluginInfo* a_info) {
 	a_info->infoVersion = SKSE::PluginInfo::kVersion;
-	a_info->name = "PlayerNameRandomizer";
-	a_info->version = Version::MAJOR;
+	a_info->name = SKSEPlugin_Version.pluginName;
+	a_info->version = SKSEPlugin_Version.pluginVersion;
 
 	if (a_skse->IsEditor()) {
 		logger::critical("Loaded in editor, marking as incompatible"sv);
 		return false;
 	}
 
+	// This also rejects VR (1.4.15), which is not supported.
 	const auto ver = a_skse->RuntimeVersion();
-	if (ver <
-#	ifndef SKYRIMVR
-	    SKSE::RUNTIME_1_5_39
-#	else
-	    SKSE::RUNTIME_VR_1_4_15
-#	endif
-	) {
-		logger::critical(FMT_STRING("Unsupported runtime version {}"), ver.string());
+	if (ver < SKSE::RUNTIME_SSE_1_5_39) {
+		logger::critical("Unsupported runtime version {}", ver.string());
 		return false;
 	}
 
 	return true;
 }
-#endif
 
 void InitializeLog() {
 	auto path = logger::log_directory();
@@ -79,12 +72,12 @@ void InitializeLog() {
 	logger::info(FMT_STRING("{} v{}"), Version::PROJECT, Version::NAME);
 }
 
-extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse) {
+SKSE_EXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse) {
 	InitializeLog();
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 
-	SKSE::Init(a_skse);
+	SKSE::Init(a_skse, { .log = false });
 
 	SKSE::GetMessagingInterface()->RegisterListener(MessageHandler);
 

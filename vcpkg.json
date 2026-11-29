@@ -4,8 +4,11 @@
   "description": "Framework that allows customizable names distribution",
   "homepage": "https://github.com/adya/NPCs-Names-Distributor",
   "license": "MIT",
+  "builtin-baseline": "ee12231b20c95013c6638d845d04c91559a1d1ff",
   "dependencies": [
     "boost-stl-interfaces",
+    "directxtk",
+    "rapidcsv",
     "rsm-binary-io",
     "spdlog",
     "xbyak"
