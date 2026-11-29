@@ -1,10 +1,10 @@
 #include "Hotkeys.h"
 #include "LookupNameDefinitions.h"
 #include "Menu.h"
-#include "VR Support/MockKeyboard.h"
-#include "VR Support/NameInput.h"
 #include "Options.h"
 #include "Papyrus.h"
+#include "VR Support/MockKeyboard.h"
+#include "VR Support/NameInput.h"
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
 void MessageHandler(SKSE::MessagingInterface::Message* a_message) {

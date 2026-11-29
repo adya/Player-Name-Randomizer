@@ -179,7 +179,7 @@ namespace PNR
 
 		void Load() {
 			logger::info("{:*^30}", "OPTIONS");
-			CSimpleIniA           ini{};
+			CSimpleIniA ini{};
 			ini.SetUnicode();
 			if (ini.LoadFile(iniPath) >= 0) {
 				General::mapping.clear();
@@ -187,28 +187,28 @@ namespace PNR
 					logger::info("Mapping:");
 					if (const auto dataHandler = RE::TESDataHandler::GetSingleton(); dataHandler) {
 						for (const auto& [key, entry] : *rawMapping) try {
-							const auto formOrEditorID = clib_util::distribution::get_record(key.pItem);
+								const auto formOrEditorID = clib_util::distribution::get_record(key.pItem);
 
-							if (std::holds_alternative<clib_util::distribution::formid_pair>(formOrEditorID)) {
-								if (auto [formID, modName] = std::get<clib_util::distribution::formid_pair>(formOrEditorID); formID) {
-									if (auto race = modName ? dataHandler->LookupForm<RE::TESRace>(*formID, *modName) : RE::TESForm::LookupByID<RE::TESRace>(*formID)) {
-										Map(race, key.pItem, entry);
-									} else {
-										logger::warn("Race [0x{:X}] doesn't exist in {}", *formID, modName.value_or("the game"));
+								if (std::holds_alternative<clib_util::distribution::formid_pair>(formOrEditorID)) {
+									if (auto [formID, modName] = std::get<clib_util::distribution::formid_pair>(formOrEditorID); formID) {
+										if (auto race = modName ? dataHandler->LookupForm<RE::TESRace>(*formID, *modName) : RE::TESForm::LookupByID<RE::TESRace>(*formID)) {
+											Map(race, key.pItem, entry);
+										} else {
+											logger::warn("Race [0x{:X}] doesn't exist in {}", *formID, modName.value_or("the game"));
+										}
+									}
+								} else if (std::holds_alternative<std::string>(formOrEditorID)) {
+									if (auto editorID = std::get<std::string>(formOrEditorID); !editorID.empty()) {
+										if (auto race = RE::TESForm::LookupByEditorID<RE::TESRace>(editorID)) {
+											Map(race, key.pItem, entry);
+										} else {
+											logger::warn("Race {} doesn't exist", editorID);
+										}
 									}
 								}
-							} else if (std::holds_alternative<std::string>(formOrEditorID)) {
-								if (auto editorID = std::get<std::string>(formOrEditorID); !editorID.empty()) {
-									if (auto race = RE::TESForm::LookupByEditorID<RE::TESRace>(editorID)) {
-										Map(race, key.pItem, entry);
-									} else {
-										logger::warn("Race {} doesn't exist", editorID);
-									}
-								}
+							} catch (const std::exception& error) {
+								logger::warn("'{} = {}' mapping will be skipped: {}", key.pItem, entry, error.what());
 							}
-						} catch (const std::exception& error) {
-							logger::warn("'{} = {}' mapping will be skipped: {}", key.pItem, entry, error.what());
-						}
 					}
 				}
 				logger::info("");

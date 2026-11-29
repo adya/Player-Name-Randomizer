@@ -2,7 +2,7 @@
 
 #ifndef NDEBUG
 
-#include <SKSEMCP/SKSEMenuFramework.hpp>
+#	include <SKSEMCP/SKSEMenuFramework.hpp>
 
 using namespace ImGuiMCP;
 
@@ -49,7 +49,8 @@ namespace PNR
 			void __stdcall Render() {
 				const auto viewport = GetMainViewport();
 				SetNextWindowPos(ImVec2(viewport->Pos.x + viewport->Size.x * 0.5f, viewport->Pos.y + viewport->Size.y * 0.75f),
-					ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+				                 ImGuiCond_Appearing,
+				                 ImVec2(0.5f, 0.5f));
 				SetNextWindowSize(ImVec2(450, 0), ImGuiCond_Appearing);
 
 				if (Begin("Virtual Keyboard (mock)##PNR", nullptr, ImGuiWindowFlags_NoCollapse)) {

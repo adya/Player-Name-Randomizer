@@ -111,7 +111,7 @@ namespace PNR
 					RE::GFxValue input;
 					// The name entry is hidden by turning off both of these.
 					if (!nameEntry || !movie.GetVariable(&entry, nameEntry->path) || !IsTrue(entry, "_visible") || !IsTrue(entry, "enabled") ||
-						!movie.GetVariable(&input, nameEntry->input)) {
+					    !movie.GetVariable(&input, nameEntry->input)) {
 						return;
 					}
 
@@ -119,7 +119,7 @@ namespace PNR
 					point[2] = RE::GFxValue(false);  // test against the bounding box
 					RE::GFxValue hit;
 					if (!movie.GetVariable(&point[0], "_root._xmouse") || !movie.GetVariable(&point[1], "_root._ymouse") ||
-						!input.Invoke("hitTest", &hit, point.data(), point.size()) || !hit.IsBool()) {
+					    !input.Invoke("hitTest", &hit, point.data(), point.size()) || !hit.IsBool()) {
 						logger::error("Failed to test whether the name field was clicked.");
 						return;
 					}
@@ -173,7 +173,7 @@ namespace PNR
 				static void thunk(RE::GFxFunctionHandler::Params& params) {
 					RE::GFxValue changed;
 					const auto   accepted = params.argCount > 0 && params.args[0].GetMember("nameChanged", &changed) &&
-					                      changed.IsBool() && changed.GetBool();
+					                        changed.IsBool() && changed.GetBool();
 
 					logger::info("Name entry was {}", accepted ? "accepted" : "cancelled");
 
@@ -253,7 +253,7 @@ namespace PNR
 			struct ShowTextEntry
 			{
 				static inline constexpr REL::Module::Runtime runtime{ REL::Module::Runtime::VR };
-				static inline constexpr REL::Offset relocation{ 0x8E0989 };
+				static inline constexpr REL::Offset          relocation{ 0x8E0989 };
 				// mov byte ptr [rbp-1], dil   ; stores the `false`
 				// mov r8, [rbp+17h]
 				static inline constexpr Signature signature{ "40 88 7D FF 4C 8B 45 17" };

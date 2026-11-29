@@ -190,10 +190,8 @@ namespace PNR
 				TextWrapped("Hotkeys work only while the RaceSex menu (character creation) is open.");
 				Spacing();
 
-				RenderHotkey({ "Generate Name", "Picks a random name and puts it into the name field", "Insert",
-					&Options::Hotkeys::generate, &manager->generate });
-				RenderHotkey({ "Reload Settings", "Reloads PlayerNameRandomizer.ini", "RCtrl+L",
-					&Options::Hotkeys::reloadSettings, &manager->reloadSettings });
+				RenderHotkey({ "Generate Name", "Picks a random name and puts it into the name field", "Insert", &Options::Hotkeys::generate, &manager->generate });
+				RenderHotkey({ "Reload Settings", "Reloads PlayerNameRandomizer.ini", "RCtrl+L", &Options::Hotkeys::reloadSettings, &manager->reloadSettings });
 
 				if (manager->generate.GetPattern() == manager->reloadSettings.GetPattern()) {
 					TextColored(warningColor, "Both actions use the same hotkey, so Reload Settings will never trigger.");
