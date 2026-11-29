@@ -1,5 +1,6 @@
 #include "Hotkeys.h"
 #include "LookupNameDefinitions.h"
+#include "Menu.h"
 #include "Options.h"
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
@@ -12,6 +13,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_message) {
 		PNR::Options::Load();
 		logger::info("{:*^30}", "EVENTS");
 		PNR::Hotkeys::Manager::Register();
+		PNR::Menu::Register();
 		break;
 	default:
 		break;

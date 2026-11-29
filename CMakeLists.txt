@@ -103,6 +103,7 @@ else ()
 endif()
 
 set(CLIB_UTIL_INCLUDE_DIRS "extern/CLibUtil/include")
+find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp")
 
 include_directories(${PROJECT_SOURCE_DIR}/${CLIB_UTIL_INCLUDE_DIRS})
 
@@ -167,6 +168,7 @@ target_include_directories(
 	PRIVATE
 		${CMAKE_CURRENT_BINARY_DIR}/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src
+		${SKSE_MCP_INCLUDE_DIRS}
 )
 
 target_link_libraries(

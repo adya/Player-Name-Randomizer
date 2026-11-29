@@ -1,0 +1,13 @@
+# header-only library
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO QTR-Modding/SKSE-MCP
+    REF f95f2689a8eadc21d0e4926924a82675494e9377
+    SHA512 6757849e38ff963d07ca881e63e84c96ab6a5629b6bb0908aca53ab29ed256ead4894a94c7e3e31ac1bdacfbda1515ddd6c748414bacf1e40f97adc32123b218
+    HEAD_REF main
+)
+
+# Install codes
+set(SKSEMCP_SOURCE	${SOURCE_PATH}/include/SKSEMCP)
+file(INSTALL ${SKSEMCP_SOURCE} DESTINATION ${CURRENT_PACKAGES_DIR}/include)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

@@ -10,6 +10,7 @@
     "directxtk",
     "rapidcsv",
     "rsm-binary-io",
+    "skse-mcp",
     "spdlog",
     "xbyak"
   ]

@@ -35,7 +35,8 @@ namespace PNR
 				if (!race)
 					return std::nullopt;
 
-				if (!Options::General::mapping.contains(race->formID)) {
+				const auto raceMapping = Options::General::mapping.find(race->formID);
+				if (raceMapping == Options::General::mapping.end() || !raceMapping->second.IsActive()) {
 					logger::error("Mapping for Player's race ([0x{:X}] '{}') not found", race->formID, race->GetName());
 					return std::nullopt;
 				}
@@ -45,7 +46,7 @@ namespace PNR
 
 				std::vector<std::reference_wrapper<const NameDefinition>> definitions{};
 
-				for (auto& mapping : Options::General::mapping.at(race->formID)) {
+				for (auto& mapping : raceMapping->second.definitions) {
 					const auto& name = mapping.nameDefinition;
 					const auto  chance = actor->GetActorBase()->GetSex() == RE::SEX::kMale ? mapping.maleChance : mapping.femaleChance;
 					if (loadedDefinitions.contains(name) && (chance >= 100 || rng.Generate(0, 100) < chance)) {
